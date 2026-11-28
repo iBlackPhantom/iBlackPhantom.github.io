@@ -3944,11 +3944,14 @@ function diaposUne() {
   const ved = ST.boutique.vedette && ST.parfums.find(p => p.id === ST.boutique.vedette && vendable(p) && p.photo && !estMini(p));
   const nouv = ST.parfums.filter(p => estNouveau(p) && vendable(p) && p.photo && p.id !== (ved && ved.id))
     .map((p, i) => [p, i]).sort((a, b) => (b[0].nouveauJusqua || '').localeCompare(a[0].nouveauJusqua || '') || a[1] - b[1]).map(x => x[0]);
-  const l = (ved ? [ved] : []).concat(nouv).slice(0, 8);
+  /* quand un parfum existe aussi en flacon neuf sous blister, la sélection montre le flacon neuf plutôt que le décant */
+  const jumeau = p => p.type === 'flacon' ? null : ST.parfums.find(q => q.type === 'flacon' && q.nom === p.nom && q.maison === p.maison && vendable(q) && q.photo);
+  const vus = new Set();
+  const l = (ved ? [ved] : []).concat(nouv).map(p => jumeau(p) || p).filter(p => !vus.has(p.id) && vus.add(p.id)).slice(0, 8);
   /* moins de 6 : on complète avec le reste de la carte, une maison après l'autre (la sélection change chaque semaine) */
   if (l.length < 6) {
     const pris = new Set(l.map(p => p.id));
-    const reste = ST.parfums.filter(p => !pris.has(p.id) && vendable(p) && p.photo && !estMini(p));
+    const reste = ST.parfums.filter(p => !pris.has(p.id) && vendable(p) && p.photo && !estMini(p) && !(jumeau(p) && pris.has(jumeau(p).id)));
     const semaine = Math.floor(Date.now() / 6048e5);
     const parMaison = new Map();
     reste.forEach(p => { const k = cleMaison(p.maison); if (!parMaison.has(k)) parMaison.set(k, []); parMaison.get(k).push(p); });
