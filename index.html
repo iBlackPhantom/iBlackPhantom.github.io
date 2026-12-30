@@ -3960,7 +3960,7 @@ function diaposUne() {
   /* moins de 6 : on complète avec le reste de la carte, une maison après l'autre (la sélection change chaque semaine) */
   if (l.length < 6) {
     const pris = new Set(l.map(p => p.id));
-    const reste = ST.parfums.filter(p => !pris.has(p.id) && vendable(p) && p.photo && !estMini(p) && !(jumeau(p) && pris.has(jumeau(p).id)));
+    const reste = ST.parfums.filter(p => !pris.has(p.id) && vendable(p) && p.photo && !estMini(p)).map(p => jumeau(p) || p).filter(p => !pris.has(p.id) && !vus.has(p.id) && vus.add(p.id));
     const semaine = Math.floor(Date.now() / 6048e5);
     const parMaison = new Map();
     reste.forEach(p => { const k = cleMaison(p.maison); if (!parMaison.has(k)) parMaison.set(k, []); parMaison.get(k).push(p); });
